@@ -32,6 +32,14 @@ def test_complete_todo_item(page: Page):
 def test_delete_todo_item(page: Page):
     task_name = "Delete this task"
 
+    todo_page = TodoPage(page)
+
+    todo_page.open()
+    todo_page.add_task(task_name)
+    todo_page.delete_task(task_name)
+
+    expect(todo_page.get_task(task_name)).not_to_be_visible()
+
     page.goto("https://demo.playwright.dev/todomvc")
     todo_input = page.get_by_placeholder("What needs to be done?")
     todo_input.fill(task_name)
