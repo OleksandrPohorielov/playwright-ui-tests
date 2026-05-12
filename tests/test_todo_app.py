@@ -109,3 +109,15 @@ def test_clear_completed(page: Page):
 
     expect(page.get_by_text(completed_task)).not_to_be_visible()
     expect(page.get_by_text(active_task)).to_be_visible()
+
+def test_empty_input_validation(page: Page):
+    empty_task = "   "  # Input with only whitespace
+
+    page.goto("https://demo.playwright.dev/todomvc")
+    
+    todo_input = page.get_by_placeholder("What needs to be done?")
+    todo_input.fill(empty_task)
+    todo_input.press("Enter")
+
+    items = page.get_by_role("listitem")
+    expect(items).to_have_count(0)
