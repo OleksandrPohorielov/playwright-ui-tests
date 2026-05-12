@@ -3,11 +3,10 @@ from pages.todo_page import TodoPage
 
 
 def test_open_todo_app(page: Page):
-    page.goto("https://demo.playwright.dev/todomvc")
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    expect(todo_input).to_be_visible()
-    
+    todo_page = TodoPage(page)
+    todo_page.open()
 
+    
 def test_add_todo_item(page: Page):
     todo_page = TodoPage(page)
     
@@ -40,87 +39,64 @@ def test_delete_todo_item(page: Page):
 
     expect(todo_page.get_task(task_name)).not_to_be_visible()
 
-    page.goto("https://demo.playwright.dev/todomvc")
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(task_name)
-    todo_input.press("Enter")
-
-    todo_item = page.get_by_role("listitem").filter(has_text=task_name)
-    todo_item.hover()
-
-    delete_button = todo_item.locator(".destroy")
-    delete_button.click()
-
-    expect(todo_item).not_to_be_visible()
 
 
 def test_filter_active_todos(page: Page):
     active_task = "Active task"
     completed_task = "Completed task"
 
-    page.goto("https://demo.playwright.dev/todomvc")
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(active_task)
-    todo_input.press("Enter")
-    todo_input.fill(completed_task)
-    todo_input.press("Enter")
+    todo_page = TodoPage(page)
 
-    completed_item = page.get_by_role("listitem").filter(has_text=completed_task)
-    completed_item.locator(".toggle").check()
+    todo_page.open()
+    todo_page.add_task(active_task)
+    todo_page.add_task(completed_task)
+    todo_page.complete_task(completed_task)
+    todo_page.filter_active_tasks()
 
-    page.get_by_role("link", name="Active").click()
-
-    expect(page.get_by_text(active_task)).to_be_visible()
-    expect(page.get_by_text(completed_task)).not_to_be_visible()
+    expect(todo_page.get_task(active_task)).to_be_visible()
+    expect(todo_page.get_task(completed_task)).not_to_be_visible()
 
 
 def test_filter_completed_todos(page: Page):
     active_task = "Active task"
     completed_task = "Completed task"
 
-    page.goto("https://demo.playwright.dev/todomvc")
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(active_task)
-    todo_input.press("Enter")
-    todo_input.fill(completed_task)
-    todo_input.press("Enter")
+    todo_page = TodoPage(page)
 
-    completed_item = page.get_by_role("listitem").filter(has_text=completed_task)
-    completed_item.locator(".toggle").check()
+    todo_page.open()
+    todo_page.add_task(active_task)
+    todo_page.add_task(completed_task)
+    todo_page.complete_task(completed_task)
+    todo_page.filter_completed_tasks()
 
-    page.get_by_role("link", name="Completed").click()
-
-    expect(page.get_by_text(completed_task)).to_be_visible()
-    expect(page.get_by_text(active_task)).not_to_be_visible()
+    expect(todo_page.get_task(completed_task)).to_be_visible()
+    expect(todo_page.get_task(active_task)).not_to_be_visible()
 
 
 def test_clear_completed(page: Page):
     active_task = "Active task"
     completed_task = "Completed task"
 
-    page.goto("https://demo.playwright.dev/todomvc")
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(active_task)
-    todo_input.press("Enter")
-    todo_input.fill(completed_task)
-    todo_input.press("Enter")
+    todo_page = TodoPage(page)
 
-    completed_item = page.get_by_role("listitem").filter(has_text=completed_task)
-    completed_item.locator(".toggle").check()
+    todo_page.open()
+    todo_page.add_task(active_task)
+    todo_page.add_task(completed_task)
+    todo_page.complete_task(completed_task)
+    todo_page.clear_completed()
+    
+    expect(todo_page.get_task(completed_task)).not_to_be_visible()
+    expect(todo_page.get_task(active_task)).to_be_visible()
 
-    page.get_by_role("button", name="clear completed").click()
-
-    expect(page.get_by_text(completed_task)).not_to_be_visible()
-    expect(page.get_by_text(active_task)).to_be_visible()
 
 def test_empty_input_validation(page: Page):
     empty_task = "   "  # Input with only whitespace
 
-    page.goto("https://demo.playwright.dev/todomvc")
-    
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(empty_task)
-    todo_input.press("Enter")
+    todo_page = TodoPage(page)
 
-    items = page.get_by_role("listitem")
+    todo_page.open()
+    todo_page.add_task(empty_task)
+    items =todo_page.get_all_items()
+
     expect(items).to_have_count(0)
+
