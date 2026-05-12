@@ -1,6 +1,7 @@
 from playwright.sync_api import Page, expect
 from pages.todo_page import TodoPage
 
+
 def test_open_todo_app(page: Page):
     page.goto("https://demo.playwright.dev/todomvc")
     todo_input = page.get_by_placeholder("What needs to be done?")
@@ -19,20 +20,15 @@ def test_add_todo_item(page: Page):
 def test_complete_todo_item(page: Page):
     task_name = "Complete Playwright task"
 
-    page.goto("https://demo.playwright.dev/todomvc")
+    todo_page = TodoPage(page)
 
-    todo_input = page.get_by_placeholder("What needs to be done?")
-    todo_input.fill(task_name)
-    todo_input.press("Enter")
+    todo_page.open()
+    todo_page.add_task(task_name)
+    todo_page.complete_task(task_name)
 
-    todo_item = page.get_by_role("listitem").filter(has_text=task_name)
-    checkbox = todo_item.locator(".toggle")
-
-    checkbox.check()
-
-    expect(checkbox).to_be_checked()
+    todo_item = todo_page.get_task(task_name)
     expect(todo_item).to_have_class("completed")
-    
+
 def test_delete_todo_item(page: Page):
     task_name = "Delete this task"
 
