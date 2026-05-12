@@ -89,3 +89,23 @@ def test_filter_completed_todos(page: Page):
 
     expect(page.get_by_text(completed_task)).to_be_visible()
     expect(page.get_by_text(active_task)).not_to_be_visible()
+
+
+def test_clear_completed(page: Page):
+    active_task = "Active task"
+    completed_task = "Completed task"
+
+    page.goto("https://demo.playwright.dev/todomvc")
+    todo_input = page.get_by_placeholder("What needs to be done?")
+    todo_input.fill(active_task)
+    todo_input.press("Enter")
+    todo_input.fill(completed_task)
+    todo_input.press("Enter")
+
+    completed_item = page.get_by_role("listitem").filter(has_text=completed_task)
+    completed_item.locator(".toggle").check()
+
+    page.get_by_role("button", name="clear completed").click()
+
+    expect(page.get_by_text(completed_task)).not_to_be_visible()
+    expect(page.get_by_text(active_task)).to_be_visible()
